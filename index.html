@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>House Tax Details Form</title>
+<style>
+body{margin:0;background:#eef2f0;color:#17231f;font:16px/1.5 system-ui,sans-serif}
+main{max-width:520px;margin:24px auto;padding:24px;background:#fff;border-top:6px solid #1f6f54}
+h1{font-size:1.5rem;margin:0 0 8px}
+label{display:block;margin-top:14px;font-weight:600}
+input,textarea{box-sizing:border-box;width:100%;padding:10px;margin-top:4px;border:1px solid #9aaba4;border-radius:4px;font:inherit}
+fieldset{border:0;padding:0;margin:14px 0 0}legend{font-weight:600;padding:0}
+fieldset label,.consent{display:inline-flex;gap:8px;font-weight:400;margin-right:20px}
+input[type=radio],input[type=checkbox]{width:auto}
+button{width:100%;margin-top:20px;padding:12px;background:#1f6f54;color:#fff;border:0;border-radius:4px;font:inherit;cursor:pointer}
+button:disabled{opacity:.6}
+</style>
+</head>
+<body>
+<main>
+<h1>House tax details</h1>
+<form id="form">
+<label>Name <input name="name" required maxlength="100"></label>
+<label>Father’s name <input name="fatherName" required maxlength="100"></label>
+<fieldset><legend>Gender</legend>
+<label><input type="radio" name="gender" value="Male" required> Male</label>
+<label><input type="radio" name="gender" value="Female"> Female</label>
+</fieldset>
+<label>Phone number <input name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" title="10-digit mobile number" required></label>
+<label>Address <textarea name="address" rows="3" required maxlength="500"></textarea></label>
+<label>Email ID <input name="email" type="email" required></label>
+<label>Aadhaar number <input name="aadhaar" inputmode="numeric" pattern="[0-9]{12}" maxlength="12" title="12 digits, no spaces" autocomplete="off" required></label>
+<label>House tax ID <input name="houseTaxId" required maxlength="50"></label>
+<label class="consent"><input type="checkbox" required> I agree to my details, including Aadhaar, being collected for house tax records.</label>
+<button>Submit details</button>
+<p id="status" role="status"></p>
+</form>
+</main>
+<script>
+// Paste your Apps Script web app URL here
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-rOyBrvz2hsDhd8RnIFPrBDbPDwCgvm3ZF-QPMXG56QxQ8oCOHAsFnwNEHPGx59vpxA/exec";
+const form = document.getElementById("form");
+const statusText = document.getElementById("status");
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const button = form.querySelector("button");
+  button.disabled = true;
+  statusText.textContent = "Saving…";
+  try {
+    const res = await fetch(SCRIPT_URL, { method: "POST", body: new URLSearchParams(new FormData(form)) });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error);
+    form.reset();
+    statusText.textContent = "Your details are saved.";
+  } catch (err) {
+    statusText.textContent = "Could not save. Check your connection and the fields, then try again.";
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
